@@ -1,37 +1,415 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Anne-Sarah Chiambretto</title>
+<meta name="description" content="Page personnelle — recherche et enseignement.">
+
+<!-- Applique la langue mémorisée avant l'affichage, pour éviter un clignotement. -->
+<script>
+  try { if (localStorage.getItem('langue') === 'en') document.documentElement.className = 'en'; } catch (e) {}
+</script>
+
 <style>
-  body {
-    font-family: Arial, sans-serif;
-    background: whitesmoke;
-    color: black;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    height: 100vh;
-    margin: 0;
-    text-align: center;
-  }
+/* ---------------------------------------------------------------
+   COULEURS ET TYPOGRAPHIE
+   --------------------------------------------------------------- */
+:root {
+  --papier:        #ffffff;   /* PROVISOIRE : à remplacer par le fond de parabooks.fr */
+  --encre:         #000000;
+  --encre-pale:    #4a4a4a;   /* gris neutre, plus de taupe */
+  --filet:         #cccccc;   /* filets gris */
+  --lien:          #0645ad;
+  --lien-visite:   #0b0080;
 
-  h1 {
-    font-size: 1.8rem;
-    margin-bottom: 0.5rem;
-  }
+  --labeur: "Linux Libertine", Georgia, "Times New Roman", Times, serif;
+}
 
-  p {
-    color: black;
-    font-size: 1rem;
-  }
+/* ---------------------------------------------------------------
+   BASCULE DE LANGUE
+   Le français s'affiche par défaut ; l'anglais prend sa place
+   lorsque la balise <html> porte la classe "en".
+   Les sélecteurs commencent par "body" : sans cela, la balise <html>,
+   qui porte elle aussi un attribut lang, serait masquée avec le reste.
+   --------------------------------------------------------------- */
+body [lang="en"]           { display: none; }
+html.en body [lang="fr"]   { display: none; }
+html.en body [lang="en"]   { display: revert; }
+
+/* ---------------------------------------------------------------
+   MISE EN PAGE GÉNÉRALE
+   --------------------------------------------------------------- */
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding: 2rem 1.5rem 4rem;
+  background-color: var(--papier);
+  color: var(--encre);
+  font-family: var(--labeur);
+  font-size: 17px;
+  line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
+}
+
+.page {
+  max-width: 50rem;
+  margin: 0 auto;
+}
+
+p { margin: 0 0 1rem; }
+
+/* ---------------------------------------------------------------
+   LIENS
+   --------------------------------------------------------------- */
+a          { color: var(--lien); text-decoration: none; }
+a:visited  { color: var(--lien-visite); }
+a:hover,
+a:focus    { text-decoration: underline; }
+a:focus-visible { outline: 2px solid var(--lien); outline-offset: 2px; }
+
+/* ---------------------------------------------------------------
+   BOUTONS FR / EN
+   --------------------------------------------------------------- */
+.bascule-langue {
+  float: right;
+  margin: 0.2rem 0 0.5rem 1.5rem;
+  font-size: 0.85rem;
+  letter-spacing: 0.04em;
+}
+
+.bascule-langue button {
+  font: inherit;
+  font-family: var(--labeur);
+  background: none;
+  border: none;
+  padding: 0.15rem 0.2rem;
+  cursor: pointer;
+  color: var(--lien);
+}
+
+.bascule-langue button:hover { text-decoration: underline; }
+.bascule-langue button:focus-visible { outline: 2px solid var(--lien); outline-offset: 2px; }
+
+/* La langue active n'est plus cliquable visuellement */
+.bascule-langue button[aria-current="true"] {
+  color: var(--encre);
+  cursor: default;
+  text-decoration: none;
+}
+
+.bascule-langue .sep { color: var(--filet); }
+
+/* ---------------------------------------------------------------
+   EN-TÊTE
+   --------------------------------------------------------------- */
+header {
+  margin-bottom: 2rem;
+  padding-bottom: 1.1rem;
+  border-bottom: 1px solid var(--filet);
+  clear: both;
+}
+
+h1 {
+  font-size: 1.75rem;
+  font-weight: 400;
+  line-height: 1.2;
+  margin: 0 0 0.6rem;
+}
+
+.contact {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.55;
+  color: var(--encre-pale);
+}
+
+.liens-profils {
+  margin: 0.7rem 0 0;
+  font-size: 0.9rem;
+  color: var(--encre-pale);
+}
+
+/* ---------------------------------------------------------------
+   TITRES DE SECTION
+   --------------------------------------------------------------- */
+h2 {
+  font-size: 1.25rem;
+  font-weight: 400;
+  font-style: italic;
+  margin: 2rem 0 0.7rem;
+  padding-bottom: 0.35rem;
+  border-bottom: 1px solid var(--filet);
+}
+
+/* Sous-titres à l'intérieur d'une section (Articles, Communications...) */
+h3 {
+  font-size: 1rem;
+  font-weight: 400;
+  font-style: italic;
+  color: var(--encre-pale);
+  margin: 1.8rem 0 0.7rem;
+}
+
+/* ---------------------------------------------------------------
+   LISTE DE PUBLICATIONS
+   --------------------------------------------------------------- */
+ul.refs {
+  list-style: none;
+  margin: 0 0 1.1rem;
+  padding: 0;
+}
+
+ul.refs li {
+  margin-bottom: 0.85rem;
+  padding-left: 1.6rem;
+  text-indent: -1.6rem;
+}
+
+/* ---------------------------------------------------------------
+   PIED DE PAGE
+   --------------------------------------------------------------- */
+footer {
+  margin-top: 3.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--filet);
+  font-size: 0.85rem;
+  color: var(--encre-pale);
+}
+
+/* ---------------------------------------------------------------
+   PETITS ÉCRANS
+   --------------------------------------------------------------- */
+@media (max-width: 34rem) {
+  body { padding: 1.5rem 1.15rem 3rem; font-size: 16px; }
+  h1   { font-size: 1.45rem; }
+}
 </style>
 </head>
+
 <body>
-  <div>
+<div class="page">
+
+  <p class="bascule-langue">
+    <button type="button" data-langue="fr" aria-current="true">FR</button><span class="sep">/</span><button type="button" data-langue="en" aria-current="false">EN</button>
+  </p>
+
+  <header>
     <h1>Anne-Sarah Chiambretto</h1>
-    <p>Page personnelle en cours de développement.</p>
-  </div>
+
+    <p class="contact" lang="fr">
+      Docteure en sciences économiques &middot; chercheuse indépendante<br>
+      Économie des ressources naturelles &middot; économie agricole &middot; théorie des jeux &middot; économie publique<br>
+      Marseille, France<br>
+      <a href="mailto:contact@aschiambretto.fr">contact@aschiambretto.fr</a>
+    </p>
+    <p class="contact" lang="en">
+      PhD in economics &middot; independent researcher<br>
+      Natural resource economics &middot; agricultural economics &middot; game theory &middot; public economics<br>
+      Marseille, France<br>
+      <a href="mailto:contact@aschiambretto.fr">contact@aschiambretto.fr</a>
+    </p>
+
+    <!-- Supprimez les profils que vous n'avez pas, avec le &middot; qui précède. -->
+    <p class="liens-profils">
+      <a href="https://orcid.org/0000-0002-8353-1864">ORCID</a> &middot;
+      <a href="https://scholar.google.com/citations?user=-cvxALYAAAAJ">Google Scholar</a> &middot;
+      <!-- EN ATTENTE : inscription au RePEc Author Service. Remplacez l'URL par votre page
+           personnelle (ideas.repec.org/f/pchXXXX.html) puis retirez ces lignes de commentaire.
+      <a href="https://ideas.repec.org/f/">RePEc</a> &middot;
+      -->
+      <a href="https://www.linkedin.com/in/anne-sarah-chiambretto-477702431/">LinkedIn</a>
+    </p>
+  </header>
+
+  <p lang="fr">
+    Je suis économiste de l'environnement. Mes travaux relèvent de
+    l'analyse normative des instruments de régulation&nbsp;: je m'intéresse aux engagements
+    volontaires et à la régulation par la menace, c'est-à-dire aux mécanismes par lesquels un
+    régulateur peut orienter les comportements sans recourir à la contrainte, en annonçant une
+    réglementation à venir, et aux conditions sous lesquelles ces engagements produisent un effort
+    réel. Pour cela je mobilise la théorie des jeux, le contrôle optimal et les jeux différentiels
+    spatiaux et temporels, appliqués à des questions de dépollution, de gestion de l'eau, d'usage
+    des sols et d'exploitation des ressources naturelles.
+  </p>
+  <p lang="en">
+    I am an environmental economist. My work is a normative analysis of
+    regulatory instruments: I study voluntary commitments and regulation by threat — the
+    mechanisms through which a regulator can steer behaviour without resorting to mandatory rules,
+    by announcing forthcoming regulation — and the conditions under which such commitments deliver
+    real effort rather than mere declarations. I draw on game theory, optimal control and spatial
+    and temporal differential games, applied to questions of pollution abatement, water
+    management, land use and natural resource extraction.
+  </p>
+
+  <h2 lang="fr">Formation</h2>
+  <h2 lang="en">Education</h2>
+
+  <p lang="fr">
+    J'ai soutenu ma thèse de doctorat en sciences économiques au GREQAM, à Aix-Marseille
+    Université, sous la direction de Hubert Stahn, puis effectué un post-doctorat au CESAER, à
+    Dijon, sous la supervision d'Elsa Martin. J'ai ensuite suivi un troisième cycle à l'École supérieure d'art Annecy Alpes.
+  </p>
+  <p lang="en">
+    I completed my PhD in economics at GREQAM, Aix-Marseille University, under the supervision of
+    Hubert Stahn, followed by a postdoctoral position at CESAER in Dijon, supervised by Elsa
+    Martin. I then took a
+    third-cycle degree at the École supérieure d'art Annecy Alpes.
+  </p>
+
+  <p lang="fr">
+    L'ensemble du parcours est détaillé dans mon
+    <a href="CV_AS_Chiambretto.pdf">curriculum vitae</a> (PDF, mis à jour en août 2026).
+  </p>
+  <p lang="en">
+    My full record is set out in my
+    <a href="CV_AS_Chiambretto_EN.pdf">curriculum vitae</a> (PDF, updated August 2026).
+  </p>
+
+  <h2 lang="fr">Enseignement</h2>
+  <h2 lang="en">Teaching</h2>
+
+  <p lang="fr">
+    J'ai été maîtresse de conférences contractuelle en sciences économiques à SupAgro Montpellier
+    pendant trois ans.
+    <!-- EN ATTENTE : phrase sur Lille, à réactiver en retirant ces deux lignes de commentaire.
+         Selon vos dates : « Université Lille 3 Charles-de-Gaulle » avant 2018, « Université de Lille » ensuite.
+    J'ai aussi enseigné à l'université de Lille, où j'ai été attachée temporaire d'enseignement et
+    de recherche (ATER), en licence économie et management des organisations et dans le parcours
+    MIASHS (mathématiques et informatique appliquées aux sciences humaines et sociales).
+    -->
+  </p>
+  <p lang="en">
+    I was a contract assistant professor in economics at SupAgro Montpellier for three years.
+    <!-- EN ATTENTE : phrase sur Lille, à réactiver en retirant ces deux lignes de commentaire.
+    I also taught at the University of Lille, as a temporary teaching and research fellow (ATER),
+    in the undergraduate programme in economics and management of organisations and in the MIASHS
+    programme (applied mathematics and computer science for the social sciences).
+    -->
+  </p>
+
+  <p lang="fr">
+    Dans le cadre d'un cours sur les marchés de matières premières, j'ai conçu et testé en
+    classe un jeu sérieux de simulation de marché à terme&nbsp;:
+    <a href="jeu.html">Le marché du café</a>. Le kit pédagogique complet, ainsi que le
+    déroulé d'une séance, sont présentés sur la page qui lui est consacrée.
+  </p>
+  <p lang="en">
+    For a course on commodity markets, I designed and classroom-tested a serious game
+    simulating a futures market:
+    <a href="jeu.html">The Coffee Market</a>. The full teaching kit and the outline of a
+    session are presented on its dedicated page.
+  </p>
+
+  <h2 lang="fr">Publications et documents de travail</h2>
+  <h2 lang="en">Publications and working papers</h2>
+
+  <p lang="fr">
+    Je prépare actuellement une nouvelle version de mon document de travail
+    <em>Voluntary agreements as correlated equilibria of a subscription game</em>.
+  </p>
+  <p lang="en">
+    I am currently preparing a revised version of my working paper
+    <em>Voluntary agreements as correlated equilibria of a subscription game</em>.
+  </p>
+
+  <h3 lang="fr">Articles dans des revues à comité de lecture</h3>
+  <h3 lang="en">Peer-reviewed articles</h3>
+
+  <ul class="refs">
+    <li>
+      Chiambretto, A.-S. &amp; Martin, E. (2020). Water Quantity Management in a Heterogeneous
+      Landscape with Farsighted Farmers. <em>Environmental and Resource Economics</em>, 77(3),
+      593&ndash;613.
+      <a href="https://doi.org/10.1007/s10640-020-00509-x">DOI</a> &middot;
+      <a href="https://hal.inrae.fr/hal-03166630">HAL</a>
+    </li>
+    <li>
+      Chiambretto, A.-S. &amp; Stahn, H. (2011). Voluntary agreements with industries:
+      participation incentives with industry-wide targets, a comment.
+      <em>Economics Bulletin</em>, 31(1), 116&ndash;121.
+      <!-- Ajoutez ici le lien vers l'article en libre accès sur le site d'Economics Bulletin. -->
+    </li>
+  </ul>
+
+  <h3 lang="fr">Documents de travail</h3>
+  <h3 lang="en">Working papers</h3>
+
+  <ul class="refs">
+    <li>
+      Chiambretto, A.-S. (2018). Voluntary agreements as correlated equilibria of a subscription
+      game. <span lang="fr">Post-print</span><span lang="en">Post-print</span> halshs-02152605.
+      <a href="https://ideas.repec.org/p/hal/journl/halshs-02152605.html">RePEc</a>
+    </li>
+  </ul>
+
+
+  <h2 lang="fr">Ressources</h2>
+  <h2 lang="en">Resources</h2>
+
+  <p lang="fr">
+    J'étends depuis peu mon domaine de recherche aux mécanismes collectifs de sélection et à l'économie de la culture&nbsp;: théorie
+    du choix social, théorie des mécanismes, économie de la connaissance et des communs
+    informationnels. J'ai consacré à ces questions un court essai grand public&nbsp;:
+    <a href="https://shed-publishing.com/Pick-me"><em>Pick me!!!!</em></a>
+    (Shed publishing, 2025).
+  </p>
+  <p lang="en">
+    I have recently been extending my research to the collective mechanisms of selection and to cultural economics: social choice
+    theory, mechanism design, and the economics of knowledge and information commons. I have
+    written a short essay for a general readership on these questions:
+    <a href="https://shed-publishing.com/Pick-me"><em>Pick me!!!!</em></a>
+    (Shed publishing, 2025).
+  </p>
+
+  <!-- Ajoutez ici d'autres ressources ou liens utiles.
+  <p lang="fr"><a href="https://exemple.fr/ressource-un">Première ressource</a>.</p>
+  <p lang="en"><a href="https://exemple.fr/ressource-un">First resource</a>.</p>
+  -->
+
+  <footer>
+    <span lang="fr">Dernière mise à jour&nbsp;: septembre 2026.</span>
+    <span lang="en">Last updated: September 2026.</span>
+  </footer>
+
+</div>
+
+<script>
+/* ---------------------------------------------------------------
+   BASCULE DE LANGUE
+   Modifiez les deux titres ci-dessous si vous changez le titre de la page.
+   --------------------------------------------------------------- */
+(function () {
+  var titres = {
+    fr: "Anne-Sarah Chiambretto",
+    en: "Anne-Sarah Chiambretto"
+  };
+
+  function appliquer(langue) {
+    document.documentElement.className = (langue === 'en') ? 'en' : '';
+    document.documentElement.setAttribute('lang', langue);
+    document.title = titres[langue];
+
+    var boutons = document.querySelectorAll('.bascule-langue button');
+    for (var i = 0; i < boutons.length; i++) {
+      boutons[i].setAttribute('aria-current', boutons[i].dataset.langue === langue ? 'true' : 'false');
+    }
+
+    try { localStorage.setItem('langue', langue); } catch (e) {}
+  }
+
+  var boutons = document.querySelectorAll('.bascule-langue button');
+  for (var i = 0; i < boutons.length; i++) {
+    boutons[i].addEventListener('click', function () {
+      appliquer(this.dataset.langue);
+    });
+  }
+
+  var memorisee = null;
+  try { memorisee = localStorage.getItem('langue'); } catch (e) {}
+  appliquer(memorisee === 'en' ? 'en' : 'fr');
+})();
+</script>
 </body>
 </html>

@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le marché du café — Anne-Sarah Chiambretto</title>
+<meta name="description" content="Jeu sérieux de simulation de marché à terme pour l'enseignement.">
+
+<script>
+  try { if (localStorage.getItem('langue') === 'en') document.documentElement.className = 'en'; } catch (e) {}
+</script>
+
+<style>
+/* Feuille de style identique à celle de la page d'accueil. */
+:root {
+  --papier:        #ffffff;   /* PROVISOIRE : à remplacer par le fond de parabooks.fr */
+  --encre:         #000000;
+  --encre-pale:    #4a4a4a;   /* gris neutre, plus de taupe */
+  --filet:         #cccccc;   /* filets gris */
+  --lien:          #0645ad;
+  --lien-visite:   #0b0080;
+
+  --labeur: "Linux Libertine", Georgia, "Times New Roman", Times, serif;
+}
+
+/* Les sélecteurs commencent par "body" : sans cela, la balise <html>,
+   qui porte elle aussi un attribut lang, serait masquée avec le reste. */
+body [lang="en"]           { display: none; }
+html.en body [lang="fr"]   { display: none; }
+html.en body [lang="en"]   { display: revert; }
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding: 2rem 1.5rem 4rem;
+  background-color: var(--papier);
+  color: var(--encre);
+  font-family: var(--labeur);
+  font-size: 17px;
+  line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
+}
+
+.page { max-width: 50rem; margin: 0 auto; }
+
+p { margin: 0 0 1rem; }
+
+a          { color: var(--lien); text-decoration: none; }
+a:visited  { color: var(--lien-visite); }
+a:hover,
+a:focus    { text-decoration: underline; }
+a:focus-visible { outline: 2px solid var(--lien); outline-offset: 2px; }
+
+.bascule-langue {
+  float: right;
+  margin: 0.2rem 0 0.5rem 1.5rem;
+  font-size: 0.85rem;
+  letter-spacing: 0.04em;
+}
+
+.bascule-langue button {
+  font: inherit;
+  font-family: var(--labeur);
+  background: none;
+  border: none;
+  padding: 0.15rem 0.2rem;
+  cursor: pointer;
+  color: var(--lien);
+}
+
+.bascule-langue button:hover { text-decoration: underline; }
+.bascule-langue button:focus-visible { outline: 2px solid var(--lien); outline-offset: 2px; }
+
+.bascule-langue button[aria-current="true"] {
+  color: var(--encre);
+  cursor: default;
+  text-decoration: none;
+}
+
+.bascule-langue .sep { color: var(--filet); }
+
+header {
+  margin-bottom: 2rem;
+  padding-bottom: 1.1rem;
+  border-bottom: 1px solid var(--filet);
+  clear: both;
+}
+
+h1 { font-size: 1.75rem; font-weight: 400; line-height: 1.2; margin: 0 0 0.6rem; }
+
+.retour { margin: 0 0 1.5rem; font-size: 0.95rem; clear: both; }
+
+.chapeau { margin: 0; font-size: 0.95rem; line-height: 1.55; color: var(--encre-pale); }
+
+h2 {
+  font-size: 1.25rem;
+  font-weight: 400;
+  font-style: italic;
+  margin: 2rem 0 0.7rem;
+  padding-bottom: 0.35rem;
+  border-bottom: 1px solid var(--filet);
+}
+
+table.fiche {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0 0 1.1rem;
+  font-size: 0.95rem;
+}
+
+table.fiche th,
+table.fiche td {
+  text-align: left;
+  vertical-align: top;
+  padding: 0.4rem 0.75rem 0.4rem 0;
+  border-bottom: 1px solid var(--filet);
+}
+
+table.fiche th { font-weight: 400; font-style: italic; color: var(--encre-pale); width: 11rem; }
+
+ul { margin: 0 0 1.1rem; padding-left: 1.3rem; }
+li { margin-bottom: 0.4rem; }
+
+.attribution,
+.note {
+  font-size: 0.9rem;
+  color: var(--encre-pale);
+}
+
+footer {
+  margin-top: 3.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--filet);
+  font-size: 0.85rem;
+  color: var(--encre-pale);
+}
+
+@media (max-width: 34rem) {
+  body { padding: 1.5rem 1.15rem 3rem; font-size: 16px; }
+  h1   { font-size: 1.45rem; }
+  table.fiche th { width: 8rem; }
+}
+</style>
+</head>
+
+<body>
+<div class="page">
+
+  <p class="bascule-langue">
+    <button type="button" data-langue="fr" aria-current="true">FR</button><span class="sep">/</span><button type="button" data-langue="en" aria-current="false">EN</button>
+  </p>
+
+  <p class="retour">
+    <a href="index.html"><span lang="fr">&larr; Anne-Sarah Chiambretto</span><span lang="en">&larr; Anne-Sarah Chiambretto</span></a>
+  </p>
+
+  <header>
+    <h1 lang="fr">Le marché du café</h1>
+    <h1 lang="en">The Coffee Market</h1>
+
+    <p class="chapeau" lang="fr">
+      Jeu sérieux de simulation de marché à terme &middot; enseignement supérieur agronomique
+      et formation professionnelle
+    </p>
+    <p class="chapeau" lang="en">
+      A serious game simulating a futures market &middot; higher agricultural education
+      and professional training
+    </p>
+  </header>
+
+  <p lang="fr">
+    <em>Le marché du café</em> est une simulation de marché à terme qui se joue autour d'une table,
+    en quatre manches&nbsp;: octobre, décembre, février, mars. Chaque joueur tient un rôle de la
+    filière (producteur, torréfacteur, négociant, spéculateur, teneur de marché, chambre de
+    compensation) et s'échange du café physique, des futures, des forwards et, en version
+    intermédiaire, des options et des swaps. Les joueurs expérimentent la couverture, la
+    spéculation, l'arbitrage comptant-terme, les appels de marge et le rôle d'une chambre de
+    compensation.
+  </p>
+  <p lang="en">
+    <em>The Coffee Market</em> is a futures-market simulation played around a table over four
+    rounds: October, December, February, March. Each player takes on a role in the supply chain
+    (grower, roaster, trader, speculator, market maker, clearing house) and trades physical
+    coffee, futures, forwards and, in the intermediate version, options and swaps. Players
+    experience hedging, speculation, cash-and-carry arbitrage, margin calls and the role of a
+    clearing house.
+  </p>
+
+  <p lang="fr">
+    La version 1.0, publiée en 2026, est l'aboutissement de plusieurs années d'itérations testées
+    en classe.
+  </p>
+  <p lang="en">
+    Version 1.0, published in 2026, is the outcome of several years of classroom iterations.
+  </p>
+
+  <h2 lang="fr">En pratique</h2>
+  <h2 lang="en">Practical details</h2>
+
+  <table class="fiche" lang="fr">
+    <tr><th>Public</th><td>Élèves ingénieurs agronomes, étudiants en économie agricole et
+      en gestion des risques&nbsp;; formation continue et professionnels de filière</td></tr>
+    <tr><th>Effectif</th><td>6 à 15 joueurs (au-delà, ouvrir une seconde table
+      indépendante)</td></tr>
+    <tr><th>Durée</th><td>Une demi-journée&nbsp;: 30 min de mise en place, quatre manches de 30 à
+      50 min, 40 min de débrief. Variante en fil rouge&nbsp;: une manche par fin de séance</td></tr>
+    <tr><th>Prérequis</th><td>Aucun. Le livret du joueur, distribué une semaine avant la partie,
+      contient les règles, le glossaire et les fiches de rôle</td></tr>
+    <tr><th>Matériel</th><td>Une salle avec tables et vidéoprojecteur, l'impression du livret et des fiches-contrats,
+      un ordinateur pour l'animateur, un ordinateur ou un téléphone par joueur (facultatif), une
+      bannette pour la chambre de compensation</td></tr>
+    <tr><th>Version</th><td>Une édition avancée (incluant cartes événements, corner, carte
+      Régulation) est en préparation</td></tr>
+  </table>
+
+  <table class="fiche" lang="en">
+    <tr><th>Audience</th><td>Agricultural engineering students, students in agricultural economics
+      and risk management; continuing education and industry professionals</td></tr>
+    <tr><th>Group size</th><td>6 to 15 players (beyond that, open a second independent
+      table)</td></tr>
+    <tr><th>Duration</th><td>Half a day: 30 min setup, four rounds of 30 to 50 min, 40 min
+      debrief. Alternatively, one round at the end of each class across a term</td></tr>
+    <tr><th>Prerequisites</th><td>None. The player's booklet, handed out a week before the
+      session, contains the rules, a glossary and the role cards</td></tr>
+    <tr><th>Materials</th><td>A room with tables and a projector, printed booklets and contract slips, a computer
+      for the facilitator, a computer or phone per player (optional), a tray for the clearing
+      house</td></tr>
+    <tr><th>Version</th><td>An advanced edition (including event cards, corners, a Regulation
+      card) is in preparation</td></tr>
+  </table>
+
+  <h2 lang="fr">Objectifs d'apprentissage</h2>
+  <h2 lang="en">Learning objectives</h2>
+
+  <ul lang="fr">
+    <li>Construire une couverture à l'aide de futures, de forwards, d'options et de swaps, et en
+      mesurer le coût.</li>
+    <li>Distinguer couverture et spéculation, et reconnaître à quoi tient cette différence dans
+      une position donnée.</li>
+    <li>Mettre en œuvre un arbitrage comptant-terme et comprendre ce qui relie prix comptant, prix
+      à terme et coût de stockage.</li>
+    <li>Comprendre la fonction d'une chambre de compensation et lire le ratio entre marché papier
+      et marché physique.</li>
+    <li>Évaluer la trésorerie exigée par une couverture du producteur pour régler les appels de
+      marge en cours de campagne.</li>
+  </ul>
+
+  <ul lang="en">
+    <li>Build a hedge using futures, forwards, options and swaps, and measure what it costs.</li>
+    <li>Tell hedging from speculation, and see what actually distinguishes them in a given
+      position.</li>
+    <li>Carry out a cash-and-carry arbitrage and understand what links spot prices, forward prices
+      and storage costs.</li>
+    <li>Understand what a clearing house does, and read the ratio between the paper and the
+      physical market.</li>
+    <li>Assess the cash a grower's hedge requires in order to meet margin calls during the
+      season.</li>
+  </ul>
+
+  <h2 lang="fr">Déroulé</h2>
+  <h2 lang="en">Session outline</h2>
+
+  <p lang="fr">
+    La mise en place dure une trentaine de minutes&nbsp;: distribution des rôles, calibrage de la
+    table selon l'effectif, rappel des règles. Le jeu se compose de quatre manches. À chaque
+    manche, l'animateur tire le prix comptant puis le marché s'ouvre. Les joueurs négocient de gré
+    à gré, remplissent des fiches-contrats et portent leurs opérations sur leur tableau de bord. La
+    chambre de compensation enregistre les futures, appelle les marges et liquide les positions
+    défaillantes. Le débrief final, de quarante minutes, revient sur les décisions prises et sur
+    quatre cas commentés à rejouer au tableau.
+  </p>
+  <p lang="en">
+    Setup takes about thirty minutes: roles are handed out, the table is calibrated to the group
+    size, and the rules are recalled. The game runs over four rounds. In each one the facilitator
+    draws the spot price, then the market opens. Players negotiate directly with one another, fill
+    in contract slips and record their trades on their dashboards. The clearing house registers
+    futures, issues margin calls and liquidates failing positions. The closing debrief, forty
+    minutes long, revisits the decisions taken and four worked cases to replay on the board.
+  </p>
+
+  <h2 lang="fr">Évaluation</h2>
+  <h2 lang="en">Assessment</h2>
+
+  <p lang="fr">
+    Le dispositif inclut un débrief écrit noté, directement utilisable dans une évaluation de
+    module. Le décompte final fournit des indicateurs chiffrés (résultat de chaque joueur, volume
+    du marché papier, ratio papier/physique, équilibre de la chambre) sur lesquels peut s'appuyer
+    une discussion collective ou un travail écrit.
+  </p>
+  <p lang="en">
+    The kit includes a graded written debrief, ready to use as part of a course assessment. The
+    final tally provides figures (each player's result, paper market volume, paper-to-physical
+    ratio, clearing house balance) that can anchor a group discussion or a written assignment.
+  </p>
+
+  <h2 lang="fr">Le kit pédagogique</h2>
+  <h2 lang="en">The teaching kit</h2>
+
+  <p lang="fr">
+    Le kit est composé des éléments suivants. Le <strong>guide de l'animateur</strong> (PDF) couvre le choix de
+    la version, le calibrage, le tirage du prix comptant, le déroulé manche par manche, un exemple
+    chiffré complet, le décompte, le débrief noté et quatre cas commentés. Le
+    <strong>livret du joueur</strong> (PDF), à distribuer une semaine avant la partie, contient le
+    contexte, les règles, un glossaire, l'arbitrage comptant-terme pas à pas, les fiches de rôle,
+    le barème de primes des options, les fiches-contrats à photocopier et le tableau de bord de
+    manche, qui sert aussi de feuille de décompte.
+  </p>
+  <p lang="en">
+    The kit is made up of the following items. The <strong>facilitator's guide</strong> (PDF) covers version
+    choice, calibration, drawing the spot price, the round-by-round sequence, a full worked
+    example, the final tally, the graded debrief and four commented cases. The
+    <strong>player's booklet</strong> (PDF), handed out a week before the session, contains the
+    setting, the rules, a glossary, cash-and-carry arbitrage step by step, the role cards, the
+    option premium schedule, the contract slips to photocopy, and the round dashboard, which
+    doubles as the scoring sheet.
+  </p>
+
+  <p lang="fr">
+    Trois outils qui s'ouvrent dans n'importe quel navigateur, sans installation, sans
+    serveur et sans connexion&nbsp;: le <strong>poste de l'animateur</strong>, qui calibre la table
+    et tire le prix comptant&nbsp;; le <strong>greffier de la chambre de compensation</strong>, tenu
+    par les joueurs de la chambre, qui enregistre les futures, les dépôts de garantie, le
+    mark-to-market, les appels de marge et les liquidations&nbsp;; et le
+    <strong>poste de trading</strong>, une calculatrice individuelle qui affiche la position, la
+    marge bloquée, le prix effectif et un simulateur de prix. Le poste de l'animateur et
+    le greffier s'exportent au format JSON, ce qui permet de jouer en plusieurs séances.
+  </p>
+  <p lang="en">
+    Three tools running in any browser, with no installation, no server and no
+    internet connection: the <strong>facilitator's console</strong>, which calibrates the table and
+    draws the spot price; the <strong>clearing house register</strong>, kept by the clearing house
+    players, which records futures, margin deposits, mark-to-market, margin calls and
+    liquidations; and the <strong>player's trading console</strong>, an individual calculator
+    showing position, blocked margin, effective price and a price simulator. The
+    facilitator's console and the register export to JSON, so a game can be spread over several
+    sessions.
+  </p>
+
+  <p lang="fr">
+    Le livret du joueur est consultable et téléchargeable librement.
+    Le guide de l'animateur, les outils numériques et le kit complet sont disponibles sur demande à
+    <a href="mailto:contact@aschiambretto.fr">contact@aschiambretto.fr</a>.
+  </p>
+
+  <p class="note" lang="fr">
+    Mise en ligne prochaine&nbsp;: les fichiers seront publiés à l'issue du dépôt en cours auprès
+    de l'INPI (enveloppe e-Soleau).
+  </p>
+  <p lang="en">
+    The player's booklet is freely available to read and download.
+    The facilitator's guide, the digital tools and the complete kit are available on request at
+    <a href="mailto:contact@aschiambretto.fr">contact@aschiambretto.fr</a>.
+  </p>
+
+  <p class="note" lang="en">
+    Coming soon: the files will go online once the filing currently under way with the French
+    intellectual property office (INPI) is complete.
+  </p>
+
+  <h2 lang="fr">Licence et utilisation</h2>
+  <h2 lang="en">Licence and use</h2>
+
+  <p lang="fr">
+    Le kit est publié sous licence
+    <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr">CC BY-NC-SA 4.0</a>.
+    L'usage est <strong>libre et gratuit</strong> pour tout usage non commercial (enseignants,
+    établissements d'enseignement public, associations, usage personnel) à condition de créditer
+    l'autrice, d'indiquer les modifications apportées et de diffuser toute version modifiée sous la
+    même licence.
+  </p>
+  <p lang="en">
+    The kit is published under a
+    <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a> licence. It is
+    <strong>free to use</strong> for any non-commercial purpose (teachers, public education
+    institutions, associations, personal use) provided the author is credited, changes are
+    indicated, and any modified version is shared under the same licence.
+  </p>
+
+  <p lang="fr">
+    Tout <strong>usage commercial</strong> (organisme de formation privé, formation continue
+    payante, séminaire d'entreprise, intégration à une offre payante, édition) exige l'accord
+    préalable de l'autrice. Une licence commerciale simple et à tarif raisonnable est proposée. Je
+    peux également animer le jeu dans votre établissement, former vos animateurs, ou adapter le jeu
+    à une autre filière (céréales, cacao…) ou au marché de l'énergie&nbsp;:
+    <a href="mailto:contact@aschiambretto.fr">contact@aschiambretto.fr</a>.
+  </p>
+  <p lang="en">
+    Any <strong>commercial use</strong> (private training providers, paid continuing education,
+    corporate seminars, inclusion in a paid offering, publishing) requires the author's prior
+    agreement. A
+    simple, reasonably priced commercial licence is available. I can also run the game at your
+    institution, train your facilitators, or adapt it to another commodity chain (grain, cocoa…)
+    or to energy markets:
+    <a href="mailto:contact@aschiambretto.fr">contact@aschiambretto.fr</a>.
+  </p>
+
+  <p lang="fr">
+    Ce jeu est développé et maintenu sur mon temps personnel. S'il vous rend service, vous pouvez
+    <a href="https://buymeacoffee.com/sarahchiam">m'offrir un café</a>.
+  </p>
+  <p lang="en">
+    The game is developed and maintained on my own time. If you find it useful, you can
+    <a href="https://buymeacoffee.com/sarahchiam">buy me a coffee</a>.
+  </p>
+
+  <p class="attribution" lang="fr">
+    Attribution suggérée&nbsp;: «&nbsp;<em>Le marché du café</em>, Anne-Sarah Chiambretto, version
+    1.0, sous licence CC BY-NC-SA 4.0, aschiambretto.fr.&nbsp;»
+  </p>
+  <p class="attribution" lang="en">
+    Suggested attribution: "<em>Le marché du café</em>, Anne-Sarah Chiambretto, version 1.0,
+    licensed CC BY-NC-SA 4.0, aschiambretto.fr."
+  </p>
+
+  <footer>
+    <span lang="fr">Dernière mise à jour&nbsp;: septembre 2026.</span>
+    <span lang="en">Last updated: September 2026.</span>
+  </footer>
+
+</div>
+
+<script>
+(function () {
+  var titres = {
+    fr: "Le marché du café — Anne-Sarah Chiambretto",
+    en: "The Coffee Market — Anne-Sarah Chiambretto"
+  };
+
+  function appliquer(langue) {
+    document.documentElement.className = (langue === 'en') ? 'en' : '';
+    document.documentElement.setAttribute('lang', langue);
+    document.title = titres[langue];
+
+    var boutons = document.querySelectorAll('.bascule-langue button');
+    for (var i = 0; i < boutons.length; i++) {
+      boutons[i].setAttribute('aria-current', boutons[i].dataset.langue === langue ? 'true' : 'false');
+    }
+
+    try { localStorage.setItem('langue', langue); } catch (e) {}
+  }
+
+  var boutons = document.querySelectorAll('.bascule-langue button');
+  for (var i = 0; i < boutons.length; i++) {
+    boutons[i].addEventListener('click', function () {
+      appliquer(this.dataset.langue);
+    });
+  }
+
+  var memorisee = null;
+  try { memorisee = localStorage.getItem('langue'); } catch (e) {}
+  appliquer(memorisee === 'en' ? 'en' : 'fr');
+})();
+</script>
+</body>
+</html>
